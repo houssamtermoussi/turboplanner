@@ -14,8 +14,10 @@
     "postinstall": "prisma generate || exit 0"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.29",
     "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
     "mariadb": "^3.5.5",
     "next": "16.4.6",
