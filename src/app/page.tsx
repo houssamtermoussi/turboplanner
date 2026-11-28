@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 const plans = [
   {
     name: "Solo",
-    price: "5",
+    price: null,
+    priceLabel: "Gratuit",
     audience: "Pour planifier en solo",
+    trial: null,
     features: [
       "Espace personnel",
       "Projets et tâches illimités",
@@ -17,8 +19,10 @@ const plans = [
   },
   {
     name: "Équipe",
-    price: "20",
+    price: "5",
+    priceLabel: null,
     audience: "Pour piloter une organisation",
+    trial: "1 mois d’essai gratuit",
     features: [
       "Tout le plan Solo",
       "Organisation et invitations",
@@ -345,8 +349,9 @@ export default function HomePage() {
                 </a>
               </div>
               <p className="mt-6 text-sm text-muted-foreground">
-                À partir de <span className="font-medium text-foreground">5 € / mois</span> ·
-                Deux plans, un prix clair.
+                Solo <span className="font-medium text-foreground">gratuit</span> ·
+                Équipe à <span className="font-medium text-foreground">5 € / mois</span> ·
+                1 mois d’essai offert.
               </p>
             </div>
 
@@ -452,19 +457,35 @@ export default function HomePage() {
                   >
                     {plan.audience}
                   </p>
-                  <p className="mt-8 flex items-end gap-1.5">
-                    <span className="font-[family-name:var(--font-archivo)] text-6xl leading-none font-extrabold tracking-tight">
-                      {plan.price} €
-                    </span>
-                    <span
+                  {plan.priceLabel ? (
+                    <p className="mt-8 font-[family-name:var(--font-archivo)] text-5xl leading-none font-extrabold tracking-tight md:text-6xl">
+                      {plan.priceLabel}
+                    </p>
+                  ) : (
+                    <p className="mt-8 flex items-end gap-1.5">
+                      <span className="font-[family-name:var(--font-archivo)] text-6xl leading-none font-extrabold tracking-tight">
+                        {plan.price} €
+                      </span>
+                      <span
+                        className={cn(
+                          "mb-1.5 text-sm",
+                          plan.highlighted ? "text-primary-foreground/70" : "text-muted-foreground",
+                        )}
+                      >
+                        / mois
+                      </span>
+                    </p>
+                  )}
+                  {plan.trial && (
+                    <p
                       className={cn(
-                        "mb-1.5 text-sm",
-                        plan.highlighted ? "text-primary-foreground/70" : "text-muted-foreground",
+                        "mt-3 text-sm font-medium",
+                        plan.highlighted ? "text-primary-foreground/85" : "text-foreground",
                       )}
                     >
-                      / mois
-                    </span>
-                  </p>
+                      {plan.trial}
+                    </p>
+                  )}
                   <ul
                     className={cn(
                       "mt-8 flex flex-1 flex-col gap-3 border-t pt-8 text-sm",
