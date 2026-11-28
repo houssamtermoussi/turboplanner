@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Archivo } from "next/font/google";
 import "./globals.css";
 
 const fontSans = Geist({
@@ -10,6 +10,13 @@ const fontSans = Geist({
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
+});
+
+const fontDisplay = Archivo({
+  subsets: ["latin"],
+  weight: ["400", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +31,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${fontSans.variable} ${fontMono.variable} h-full`}>
+    <html
+      lang="fr"
+      className={`${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} h-full`}
+    >
       <body className="min-h-full flex flex-col antialiased">{children}</body>
     </html>
   );

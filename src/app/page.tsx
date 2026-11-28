@@ -19,8 +19,9 @@ export default function HomePage() {
             className="h-12 w-auto shrink-0 md:h-16"
             priority
           />
-          <p className="font-serif text-5xl leading-tight tracking-tight md:text-7xl">
-            Turbo Planner
+          <p className="font-[family-name:var(--font-archivo)] text-5xl leading-none tracking-tight md:text-7xl">
+            <span className="font-extrabold italic">Turbo</span>{" "}
+            <span className="font-normal">Planner</span>
           </p>
         </div>
         <h1 className="mt-6 max-w-2xl text-xl text-muted-foreground md:text-2xl">
