@@ -65,7 +65,7 @@ export function AppShell({
 
   return (
     <div className="min-h-full flex bg-background">
-      <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:flex-col">
+      <aside className="hidden w-64 shrink-0 border-e border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:flex-col">
         <div className="border-b border-sidebar-border px-5 py-5">
           <Link
             href={localizedPath(locale, "/app")}

@@ -11,6 +11,7 @@ const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   fr: () => import("@/i18n/dictionaries/fr").then((m) => m.default),
   en: () => import("@/i18n/dictionaries/en").then((m) => m.default),
   es: () => import("@/i18n/dictionaries/es").then((m) => m.default),
+  ar: () => import("@/i18n/dictionaries/ar").then((m) => m.default),
 };
 
 export async function getDictionary(locale?: Locale): Promise<Dictionary> {

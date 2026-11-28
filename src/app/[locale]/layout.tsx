@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Archivo } from "next/font/google";
+import { Geist, Geist_Mono, Archivo, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { DictionaryProvider } from "@/i18n/dictionary-provider";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { isLocale, locales, type Locale } from "@/i18n/config";
+import { isLocale, isRtlLocale, locales, type Locale } from "@/i18n/config";
 import "./globals.css";
 
 const fontSans = Geist({
@@ -21,6 +21,12 @@ const fontDisplay = Archivo({
   weight: ["400", "800"],
   style: ["normal", "italic"],
   variable: "--font-archivo",
+});
+
+const fontArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-arabic",
 });
 
 export async function generateStaticParams() {
@@ -52,11 +58,13 @@ export default async function RootLayout({
   if (!isLocale(raw)) notFound();
   const locale = raw;
   const dict = await getDictionary(locale);
+  const dir = isRtlLocale(locale) ? "rtl" : "ltr";
 
   return (
     <html
       lang={locale}
-      className={`${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} h-full`}
+      dir={dir}
+      className={`${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} ${fontArabic.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased">
         <DictionaryProvider locale={locale} dict={dict}>

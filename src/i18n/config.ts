@@ -1,4 +1,4 @@
-export const locales = ["fr", "en", "es"] as const;
+export const locales = ["fr", "en", "es", "ar"] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -10,13 +10,21 @@ export const localeLabels: Record<Locale, string> = {
   fr: "Français",
   en: "English",
   es: "Español",
+  ar: "العربية",
 };
 
 export const localeDateFormats: Record<Locale, string> = {
   fr: "fr-FR",
   en: "en-US",
   es: "es-ES",
+  ar: "ar",
 };
+
+export const rtlLocales: ReadonlySet<Locale> = new Set(["ar"]);
+
+export function isRtlLocale(locale: Locale) {
+  return rtlLocales.has(locale);
+}
 
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
@@ -55,6 +63,7 @@ export function negotiateLocale(
     if (tag.startsWith("fr")) return "fr";
     if (tag.startsWith("en")) return "en";
     if (tag.startsWith("es")) return "es";
+    if (tag.startsWith("ar")) return "ar";
   }
 
   return defaultLocale;
