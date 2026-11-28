@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { setActiveOrganizationAction } from "@/app/actions/org";
-import { Button } from "@/components/ui";
+import { Button, Select } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
@@ -81,8 +81,8 @@ export function AppShell({
           <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
             {dict.shell.workspace}
           </label>
-          <select
-            className="w-full rounded-md border border-sidebar-border bg-background px-2.5 py-2 text-sm"
+          <Select
+            className="border-sidebar-border px-2.5"
             value={activeOrganizationId ?? "personal"}
             onChange={(e) => onWorkspaceChange(e.target.value)}
           >
@@ -92,7 +92,7 @@ export function AppShell({
                 {org.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3">
@@ -127,8 +127,8 @@ export function AppShell({
           <Button variant="ghost" className="w-full justify-start" onClick={onSignOut}>
             {dict.shell.signOut}
           </Button>
-          <div className="flex items-center justify-between gap-2">
-            <LanguageSwitcher variant="compact" className="min-w-0 flex-1 [&_select]:w-full" />
+          <div className="flex items-center justify-end gap-2">
+            <LanguageSwitcher variant="compact" menuPlacement="top" />
             <ThemeSwitcher variant="compact" />
           </div>
         </div>
@@ -140,18 +140,20 @@ export function AppShell({
             Turbo Planner
           </Link>
           <div className="flex items-center gap-2">
-            <select
-              className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-              value={activeOrganizationId ?? "personal"}
-              onChange={(e) => onWorkspaceChange(e.target.value)}
-            >
-              <option value="personal">{dict.shell.personal}</option>
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
-                </option>
-              ))}
-            </select>
+            <div className="w-[8.5rem]">
+              <Select
+                className="py-1.5 text-sm"
+                value={activeOrganizationId ?? "personal"}
+                onChange={(e) => onWorkspaceChange(e.target.value)}
+              >
+                <option value="personal">{dict.shell.personal}</option>
+                {organizations.map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {org.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
             <LanguageSwitcher variant="compact" />
             <ThemeSwitcher variant="compact" />
           </div>

@@ -603,7 +603,7 @@ export default async function HomePage() {
             <Link href={login} className="hover:text-foreground">
               {L.nav.login}
             </Link>
-            <LanguageSwitcher variant="compact" />
+            <LanguageSwitcher variant="compact" menuPlacement="top" />
             <ThemeSwitcher variant="compact" />
           </nav>
         </div>
