@@ -6,6 +6,7 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, Card, Input, Label } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useDictionary } from "@/i18n/dictionary-provider";
 import { localizedPath } from "@/i18n/config";
 
@@ -41,8 +42,9 @@ export default function SignupPage() {
 
   return (
     <div className="relative flex flex-1 items-center justify-center px-4 py-16">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 end-4 flex items-center gap-2">
         <LanguageSwitcher variant="compact" />
+        <ThemeSwitcher variant="compact" />
       </div>
       <Card className="w-full max-w-md p-8">
         <h1 className="font-serif text-3xl tracking-tight">{dict.auth.signup.title}</h1>

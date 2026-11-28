@@ -5,6 +5,7 @@ import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { interpolate } from "@/i18n/interpolate";
 import { localizedPath } from "@/i18n/config";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 type IconName =
   | "folder"
@@ -190,7 +191,6 @@ export default async function HomePage() {
             >
               {L.nav.plans}
             </a>
-            <LanguageSwitcher className="hidden sm:inline-flex" variant="compact" />
             <Link
               href={login}
               className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground"
@@ -200,6 +200,8 @@ export default async function HomePage() {
             <Link href={signup} className={cn(primaryLink, "px-3.5 py-2")}>
               {L.nav.start}
             </Link>
+            <LanguageSwitcher className="hidden sm:inline-flex" variant="compact" />
+            <ThemeSwitcher className="hidden sm:inline-flex" variant="compact" />
           </nav>
         </div>
       </header>
@@ -592,7 +594,6 @@ export default async function HomePage() {
             <span>· {L.footer.tagline}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-5">
-            <LanguageSwitcher variant="compact" />
             <a href="#about" className="hover:text-foreground">
               {L.nav.features}
             </a>
@@ -602,6 +603,8 @@ export default async function HomePage() {
             <Link href={login} className="hover:text-foreground">
               {L.nav.login}
             </Link>
+            <LanguageSwitcher variant="compact" />
+            <ThemeSwitcher variant="compact" />
           </nav>
         </div>
       </footer>

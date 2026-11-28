@@ -167,6 +167,12 @@ const ar: Dictionary = {
     },
     language: "اللغة",
   },
+  theme: {
+    label: "المظهر",
+    light: "فاتح",
+    dark: "داكن",
+    system: "النظام",
+  },
   auth: {
     login: {
       title: "تسجيل الدخول",

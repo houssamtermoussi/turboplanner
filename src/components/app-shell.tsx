@@ -6,6 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import { setActiveOrganizationAction } from "@/app/actions/org";
 import { Button } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import { useDictionary } from "@/i18n/dictionary-provider";
 import { localizedPath } from "@/i18n/config";
@@ -123,10 +124,13 @@ export function AppShell({
         </nav>
 
         <div className="space-y-3 border-t border-sidebar-border p-4">
-          <LanguageSwitcher variant="compact" className="w-full [&_select]:w-full" />
           <Button variant="ghost" className="w-full justify-start" onClick={onSignOut}>
             {dict.shell.signOut}
           </Button>
+          <div className="flex items-center justify-between gap-2">
+            <LanguageSwitcher variant="compact" className="min-w-0 flex-1 [&_select]:w-full" />
+            <ThemeSwitcher variant="compact" />
+          </div>
         </div>
       </aside>
 
@@ -136,7 +140,6 @@ export function AppShell({
             Turbo Planner
           </Link>
           <div className="flex items-center gap-2">
-            <LanguageSwitcher variant="compact" />
             <select
               className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
               value={activeOrganizationId ?? "personal"}
@@ -149,6 +152,8 @@ export function AppShell({
                 </option>
               ))}
             </select>
+            <LanguageSwitcher variant="compact" />
+            <ThemeSwitcher variant="compact" />
           </div>
         </header>
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>

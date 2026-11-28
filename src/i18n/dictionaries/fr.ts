@@ -167,6 +167,12 @@ const fr = {
     },
     language: "Langue",
   },
+  theme: {
+    label: "Thème",
+    light: "Clair",
+    dark: "Sombre",
+    system: "Système",
+  },
   auth: {
     login: {
       title: "Connexion",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Archivo, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ThemeProvider, themeInitScript } from "@/components/theme-provider";
 import { DictionaryProvider } from "@/i18n/dictionary-provider";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale, isRtlLocale, locales, type Locale } from "@/i18n/config";
@@ -64,12 +65,18 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
+      suppressHydrationWarning
       className={`${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} ${fontArabic.variable} h-full`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col antialiased">
-        <DictionaryProvider locale={locale} dict={dict}>
-          {children}
-        </DictionaryProvider>
+        <ThemeProvider>
+          <DictionaryProvider locale={locale} dict={dict}>
+            {children}
+          </DictionaryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

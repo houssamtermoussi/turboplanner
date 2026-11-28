@@ -166,6 +166,12 @@ const en: Dictionary = {
     },
     language: "Language",
   },
+  theme: {
+    label: "Theme",
+    light: "Light",
+    dark: "Dark",
+    system: "System",
+  },
   auth: {
     login: {
       title: "Sign in",

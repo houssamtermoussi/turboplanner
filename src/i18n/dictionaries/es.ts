@@ -169,6 +169,12 @@ const es: Dictionary = {
     },
     language: "Idioma",
   },
+  theme: {
+    label: "Tema",
+    light: "Claro",
+    dark: "Oscuro",
+    system: "Sistema",
+  },
   auth: {
     login: {
       title: "Iniciar sesión",
