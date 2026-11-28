@@ -9,11 +9,15 @@ import { CreateTaskForm } from "@/components/create-task-form";
 import { TaskList } from "@/components/task-list";
 import { deleteProjectAction } from "@/app/actions/projects";
 import { Button } from "@/components/ui";
+import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
+import { localizedPath } from "@/i18n/config";
 
 export default async function PersonalPage() {
+  const locale = await resolveLocale();
+  const dict = await getDictionary(locale);
   const ctx = await getWorkspaceContext();
   if (ctx.mode !== "personal") {
-    redirect("/app/org/dashboard");
+    redirect(localizedPath(locale, "/app/org/dashboard"));
   }
 
   const [projects, tasks] = await Promise.all([
@@ -39,10 +43,8 @@ export default async function PersonalPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <div>
-        <h1 className="font-serif text-3xl tracking-tight">Espace personnel</h1>
-        <p className="mt-2 text-muted-foreground">
-          Créez vos projets et suivez vos tâches à faire, en cours ou terminées.
-        </p>
+        <h1 className="font-serif text-3xl tracking-tight">{dict.personal.title}</h1>
+        <p className="mt-2 text-muted-foreground">{dict.personal.subtitle}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -55,9 +57,9 @@ export default async function PersonalPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Projets</h2>
+        <h2 className="text-lg font-medium">{dict.common.projects}</h2>
         {projects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun projet.</p>
+          <p className="text-sm text-muted-foreground">{dict.personal.noProjects}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {projects.map((project) => (
@@ -78,7 +80,7 @@ export default async function PersonalPage() {
                     }}
                   >
                     <Button variant="ghost" type="submit">
-                      Supprimer
+                      {dict.common.delete}
                     </Button>
                   </form>
                 </div>
@@ -89,7 +91,7 @@ export default async function PersonalPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Tâches</h2>
+        <h2 className="text-lg font-medium">{dict.common.tasks}</h2>
         <TaskList tasks={tasks} />
       </section>
     </div>

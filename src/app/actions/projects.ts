@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getWorkspaceContext } from "@/lib/workspace";
+import { revalidateLocalizedPaths } from "@/i18n/paths";
+import type { ErrorCode } from "@/i18n/errors";
 
 export async function createProjectAction(formData: FormData) {
   const ctx = await getWorkspaceContext();
@@ -10,7 +11,7 @@ export async function createProjectAction(formData: FormData) {
   const description = String(formData.get("description") || "").trim() || null;
 
   if (!title) {
-    return { error: "Le titre est requis." };
+    return { error: "titleRequired" as ErrorCode };
   }
 
   await prisma.project.create({
@@ -22,7 +23,9 @@ export async function createProjectAction(formData: FormData) {
     },
   });
 
-  revalidatePath(ctx.mode === "personal" ? "/app/personal" : "/app/org/projects");
+  revalidateLocalizedPaths(
+    ctx.mode === "personal" ? "/app/personal" : "/app/org/projects",
+  );
   return { success: true };
 }
 
@@ -44,14 +47,16 @@ export async function deleteProjectAction(projectId: string) {
   });
 
   if (!project) {
-    return { error: "Projet introuvable." };
+    return { error: "projectNotFound" as ErrorCode };
   }
 
   if (ctx.mode === "organization" && !ctx.isAdmin && project.createdById !== ctx.user.id) {
-    return { error: "Permission refusée." };
+    return { error: "permissionDenied" as ErrorCode };
   }
 
   await prisma.project.delete({ where: { id: projectId } });
-  revalidatePath(ctx.mode === "personal" ? "/app/personal" : "/app/org/projects");
+  revalidateLocalizedPaths(
+    ctx.mode === "personal" ? "/app/personal" : "/app/org/projects",
+  );
   return { success: true };
 }

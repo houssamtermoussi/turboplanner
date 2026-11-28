@@ -2,7 +2,8 @@
 
 import { updateTaskStatusAction, deleteTaskAction } from "@/app/actions/tasks";
 import { Badge, Button, Select } from "@/components/ui";
-import { TASK_STATUS_LABELS } from "@/lib/utils";
+import { useDictionary } from "@/i18n/dictionary-provider";
+import { interpolate } from "@/i18n/interpolate";
 
 type TaskItem = {
   id: string;
@@ -21,9 +22,11 @@ export function TaskList({
   tasks: TaskItem[];
   showAssignee?: boolean;
 }) {
+  const { dict, formatDate } = useDictionary();
+
   if (tasks.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Aucune tâche pour le moment.</p>
+      <p className="text-sm text-muted-foreground">{dict.tasks.empty}</p>
     );
   }
 
@@ -37,22 +40,31 @@ export function TaskList({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-medium">{task.title}</p>
-              <Badge status={task.status}>{TASK_STATUS_LABELS[task.status]}</Badge>
+              <Badge status={task.status}>{dict.statuses[task.status]}</Badge>
             </div>
             {task.description && (
               <p className="mt-1 text-sm text-muted-foreground">{task.description}</p>
             )}
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-              {task.project && <span>Projet : {task.project.title}</span>}
+              {task.project && (
+                <span>
+                  {interpolate(dict.tasks.projectLabel, {
+                    title: task.project.title,
+                  })}
+                </span>
+              )}
               {showAssignee && (
                 <span>
-                  Assigné : {task.assignee?.name || task.assignee?.email || "—"}
+                  {interpolate(dict.tasks.assigneeLabel, {
+                    name: task.assignee?.name || task.assignee?.email || "—",
+                  })}
                 </span>
               )}
               {task.dueDate && (
                 <span>
-                  Échéance :{" "}
-                  {new Date(task.dueDate).toLocaleDateString("fr-FR")}
+                  {interpolate(dict.tasks.dueLabel, {
+                    date: formatDate(task.dueDate),
+                  })}
                 </span>
               )}
             </div>
@@ -68,9 +80,9 @@ export function TaskList({
                 );
               }}
             >
-              <option value="TODO">À faire</option>
-              <option value="IN_PROGRESS">En cours</option>
-              <option value="DONE">Terminé</option>
+              <option value="TODO">{dict.statuses.TODO}</option>
+              <option value="IN_PROGRESS">{dict.statuses.IN_PROGRESS}</option>
+              <option value="DONE">{dict.statuses.DONE}</option>
             </Select>
             <Button
               variant="ghost"
@@ -79,7 +91,7 @@ export function TaskList({
                 await deleteTaskAction(task.id);
               }}
             >
-              Supprimer
+              {dict.common.delete}
             </Button>
           </div>
         </li>

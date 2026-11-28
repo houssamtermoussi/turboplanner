@@ -4,13 +4,17 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { Badge, Card } from "@/components/ui";
-import { TASK_STATUS_LABELS } from "@/lib/utils";
 import { TaskList } from "@/components/task-list";
+import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
+import { localizedPath } from "@/i18n/config";
+import { interpolate } from "@/i18n/interpolate";
 
 export default async function OrgDashboardPage() {
+  const locale = await resolveLocale();
+  const dict = await getDictionary(locale);
   const ctx = await getWorkspaceContext();
   if (ctx.mode !== "organization" || !ctx.organizationId) {
-    redirect("/app/org");
+    redirect(localizedPath(locale, "/app/org"));
   }
 
   const tasks = await prisma.task.findMany({
@@ -45,9 +49,7 @@ export default async function OrgDashboardPage() {
   for (const task of tasks) {
     const key = task.assigneeId || "unassigned";
     const label =
-      task.assignee?.name ||
-      task.assignee?.email ||
-      "Non assigné";
+      task.assignee?.name || task.assignee?.email || dict.dashboard.unassigned;
     if (!byAssignee.has(key)) {
       byAssignee.set(key, {
         label,
@@ -60,22 +62,26 @@ export default async function OrgDashboardPage() {
     bucket.tasks.push(task);
   }
 
+  const orgName = ctx.organization?.name ?? "";
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <div>
-        <h1 className="font-serif text-3xl tracking-tight">Dashboard équipe</h1>
+        <h1 className="font-serif text-3xl tracking-tight">{dict.dashboard.title}</h1>
         <p className="mt-2 text-muted-foreground">
-          Suivi des tâches de {ctx.organization?.name}
-          {ctx.isAdmin ? " (vue manager)" : " (vos tâches)"}.
+          {interpolate(
+            ctx.isAdmin
+              ? dict.dashboard.subtitleManager
+              : dict.dashboard.subtitleMember,
+            { name: orgName },
+          )}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {(["TODO", "IN_PROGRESS", "DONE"] as const).map((status) => (
           <Card key={status} className="p-5">
-            <p className="text-sm text-muted-foreground">
-              {TASK_STATUS_LABELS[status]}
-            </p>
+            <p className="text-sm text-muted-foreground">{dict.statuses[status]}</p>
             <p className="mt-2 text-3xl font-semibold">{byStatus[status].length}</p>
           </Card>
         ))}
@@ -83,7 +89,7 @@ export default async function OrgDashboardPage() {
 
       {ctx.isAdmin && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Par employé</h2>
+          <h2 className="text-lg font-medium">{dict.dashboard.byEmployee}</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {[...byAssignee.values()].map((bucket) => (
               <Card key={bucket.label} className="p-4">
@@ -104,7 +110,7 @@ export default async function OrgDashboardPage() {
       <section className="space-y-6">
         {(["TODO", "IN_PROGRESS", "DONE"] as const).map((status) => (
           <div key={status} className="space-y-3">
-            <h2 className="text-lg font-medium">{TASK_STATUS_LABELS[status]}</h2>
+            <h2 className="text-lg font-medium">{dict.statuses[status]}</h2>
             <TaskList tasks={byStatus[status]} showAssignee={ctx.isAdmin} />
           </div>
         ))}

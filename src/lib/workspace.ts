@@ -2,6 +2,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getRequestLocale } from "@/i18n/paths";
+import { localizedPath } from "@/i18n/config";
 
 export type WorkspaceMode = "personal" | "organization";
 
@@ -29,7 +31,8 @@ export async function requireSession() {
   });
 
   if (!session) {
-    redirect("/login");
+    const locale = await getRequestLocale();
+    redirect(localizedPath(locale, "/login"));
   }
 
   return session;

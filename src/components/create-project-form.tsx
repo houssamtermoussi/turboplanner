@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { createProjectAction } from "@/app/actions/projects";
 import { Button, Input, Label, Textarea } from "@/components/ui";
+import { useDictionary } from "@/i18n/dictionary-provider";
 
 export function CreateProjectForm() {
+  const { dict } = useDictionary();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -19,23 +21,28 @@ export function CreateProjectForm() {
         const result = await createProjectAction(formData);
         setPending(false);
         if (result?.error) {
-          setError(result.error);
+          setError(dict.errors[result.error] ?? result.error);
           return;
         }
         e.currentTarget.reset();
       }}
     >
       <div>
-        <Label htmlFor="title">Nouveau projet</Label>
-        <Input id="title" name="title" placeholder="Ex. Lancement produit" required />
+        <Label htmlFor="title">{dict.forms.project.title}</Label>
+        <Input
+          id="title"
+          name="title"
+          placeholder={dict.forms.project.placeholder}
+          required
+        />
       </div>
       <div>
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">{dict.common.description}</Label>
         <Textarea id="description" name="description" rows={2} />
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={pending}>
-        {pending ? "Création…" : "Créer le projet"}
+        {pending ? dict.common.creating : dict.forms.project.submit}
       </Button>
     </form>
   );

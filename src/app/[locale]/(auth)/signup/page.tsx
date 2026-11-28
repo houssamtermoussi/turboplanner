@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, Card, Input, Label } from "@/components/ui";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useDictionary } from "@/i18n/dictionary-provider";
+import { localizedPath } from "@/i18n/config";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { locale, dict } = useDictionary();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -28,31 +32,32 @@ export default function SignupPage() {
 
     setLoading(false);
     if (signUpError) {
-      setError(signUpError.message || "Inscription impossible.");
+      setError(signUpError.message || dict.errors.signupFailed);
       return;
     }
-    router.push("/app");
+    router.push(localizedPath(locale, "/app"));
     router.refresh();
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-16">
+    <div className="relative flex flex-1 items-center justify-center px-4 py-16">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher variant="compact" />
+      </div>
       <Card className="w-full max-w-md p-8">
-        <h1 className="font-serif text-3xl tracking-tight">Créer un compte</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Commencez en mode personnel, puis créez votre entreprise quand vous voulez.
-        </p>
+        <h1 className="font-serif text-3xl tracking-tight">{dict.auth.signup.title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{dict.auth.signup.subtitle}</p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div>
-            <Label htmlFor="name">Nom</Label>
+            <Label htmlFor="name">{dict.common.name}</Label>
             <Input id="name" name="name" required autoComplete="name" />
           </div>
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{dict.common.email}</Label>
             <Input id="email" name="email" type="email" required autoComplete="email" />
           </div>
           <div>
-            <Label htmlFor="password">Mot de passe</Label>
+            <Label htmlFor="password">{dict.common.password}</Label>
             <Input
               id="password"
               name="password"
@@ -64,13 +69,16 @@ export default function SignupPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Création…" : "S'inscrire"}
+            {loading ? dict.auth.signup.loading : dict.auth.signup.submit}
           </Button>
         </form>
         <p className="mt-4 text-sm text-muted-foreground">
-          Déjà un compte ?{" "}
-          <Link href="/login" className="text-foreground underline">
-            Se connecter
+          {dict.auth.signup.hasAccount}{" "}
+          <Link
+            href={localizedPath(locale, "/login")}
+            className="text-foreground underline"
+          >
+            {dict.auth.signup.login}
           </Link>
         </p>
       </Card>

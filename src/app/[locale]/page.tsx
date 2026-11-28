@@ -1,91 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
+import { interpolate } from "@/i18n/interpolate";
+import { localizedPath } from "@/i18n/config";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
-const plans = [
-  {
-    name: "Solo",
-    price: null,
-    priceLabel: "Gratuit",
-    audience: "Pour planifier en solo",
-    trial: null,
-    features: [
-      "Espace personnel",
-      "Projets et tâches illimités",
-      "Statuts : à faire, en cours, terminé",
-      "Dates d’échéance",
-    ],
-    highlighted: false,
-  },
-  {
-    name: "Équipe",
-    price: "5",
-    priceLabel: null,
-    audience: "Pour piloter une organisation",
-    trial: "1 mois d’essai gratuit",
-    features: [
-      "Tout le plan Solo",
-      "Organisation et invitations",
-      "Assignation des tâches",
-      "Tableau de bord d’équipe",
-      "Suivi par membre",
-    ],
-    highlighted: true,
-  },
-] as const;
+type IconName =
+  | "folder"
+  | "columns"
+  | "calendar"
+  | "users"
+  | "user-check"
+  | "chart"
+  | "check"
+  | "arrow";
 
-const featureGroups = [
-  {
-    label: "En solo",
-    features: [
-      {
-        icon: "folder",
-        title: "Projets et tâches",
-        description:
-          "Regroupez vos tâches par projet, sans limite, dans un espace qui n’appartient qu’à vous.",
-      },
-      {
-        icon: "columns",
-        title: "Trois statuts, zéro ambiguïté",
-        description:
-          "À faire, en cours, terminé : vous savez en un coup d’œil où en est chaque chose.",
-      },
-      {
-        icon: "calendar",
-        title: "Échéances visibles",
-        description:
-          "Ajoutez une date à chaque tâche pour garder le rythme et ne rien laisser glisser.",
-      },
-    ],
-  },
-  {
-    label: "En équipe",
-    features: [
-      {
-        icon: "users",
-        title: "Organisation et invitations",
-        description:
-          "Créez votre organisation et invitez vos collègues par e-mail en quelques secondes.",
-      },
-      {
-        icon: "user-check",
-        title: "Assignation claire",
-        description:
-          "Chaque tâche a un responsable. Fini les « je pensais que tu t’en occupais ».",
-      },
-      {
-        icon: "chart",
-        title: "Tableau de bord d’équipe",
-        description:
-          "Suivez l’avancement global et la charge de chaque membre depuis une seule vue.",
-      },
-    ],
-  },
-] as const;
-
-type IconName = (typeof featureGroups)[number]["features"][number]["icon"];
-
-const iconPaths: Record<IconName | "check" | "arrow", React.ReactNode> = {
+const iconPaths: Record<IconName, React.ReactNode> = {
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />,
   columns: (
     <>
@@ -116,13 +47,7 @@ const iconPaths: Record<IconName | "check" | "arrow", React.ReactNode> = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
 };
 
-function Icon({
-  name,
-  className,
-}: {
-  name: keyof typeof iconPaths;
-  className?: string;
-}) {
+function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -153,131 +78,90 @@ function Wordmark({ className }: { className?: string }) {
   );
 }
 
-const boardColumns = [
-  {
-    status: "À faire",
-    dot: "bg-muted-foreground/50",
-    tasks: [
-      { title: "Rédiger le brief client", due: "2 déc.", owner: "SL" },
-      { title: "Maquettes de l’onboarding", due: "5 déc.", owner: "YB" },
-    ],
-  },
-  {
-    status: "En cours",
-    dot: "bg-chart-2",
-    tasks: [
-      { title: "Intégration du paiement", due: "Demain", owner: "HM", urgent: true },
-      { title: "Revue des contenus", due: "1 déc.", owner: "NA" },
-    ],
-  },
-  {
-    status: "Terminé",
-    dot: "bg-foreground",
-    tasks: [
-      { title: "Kick-off du projet", owner: "HM", done: true },
-      { title: "Choix de la stack", owner: "YB", done: true },
-    ],
-  },
-] as const;
-
-function BoardPreview() {
-  return (
-    <div className="relative">
-      <div
-        aria-hidden
-        className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,_color-mix(in_oklch,var(--chart-2)_18%,transparent),_transparent)] blur-2xl"
-      />
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xl ring-1 ring-black/5">
-        <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
-          <div className="flex items-center gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-          </div>
-          <p className="truncate text-xs text-muted-foreground">
-            Studio Nord · <span className="font-medium text-foreground">Refonte du site</span>
-          </p>
-          <div className="flex -space-x-1.5" aria-hidden>
-            {["HM", "YB", "SL"].map((initials) => (
-              <span
-                key={initials}
-                className="grid size-6 place-items-center rounded-full border-2 border-card bg-secondary text-[9px] font-semibold"
-              >
-                {initials}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="border-b border-border px-4 py-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium">Avancement</span>
-            <span className="text-muted-foreground">2 / 6 terminées</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-1/3 rounded-full bg-foreground" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 bg-muted/60 p-3 sm:grid-cols-3">
-          {boardColumns.map((column, index) => (
-            <div key={column.status} className={cn("min-w-0", index === 2 && "hidden sm:block")}>
-              <div className="flex items-center gap-2 px-1 pb-2 text-xs font-medium">
-                <span className={cn("size-2 rounded-full", column.dot)} />
-                {column.status}
-                <span className="text-muted-foreground">{column.tasks.length}</span>
-              </div>
-              <ul className="flex flex-col gap-2">
-                {column.tasks.map((task) => (
-                  <li
-                    key={task.title}
-                    className="rounded-lg border border-border bg-card p-2.5 shadow-xs"
-                  >
-                    <p
-                      className={cn(
-                        "text-xs leading-snug font-medium",
-                        "done" in task && "text-muted-foreground line-through",
-                      )}
-                    >
-                      {task.title}
-                    </p>
-                    <div className="mt-2.5 flex items-center justify-between gap-2">
-                      {"due" in task ? (
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px]",
-                            "urgent" in task
-                              ? "bg-chart-2/15 text-chart-2"
-                              : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          <Icon name="calendar" className="size-3" />
-                          {task.due}
-                        </span>
-                      ) : (
-                        <Icon name="check" className="size-3.5 text-muted-foreground" />
-                      )}
-                      <span className="grid size-5 place-items-center rounded-full bg-secondary text-[8px] font-semibold">
-                        {task.owner}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const primaryLink =
   "inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90";
 const secondaryLink =
   "inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-accent";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const locale = await resolveLocale();
+  const dict = await getDictionary(locale);
+  const L = dict.landing;
+  const signup = localizedPath(locale, "/signup");
+  const login = localizedPath(locale, "/login");
+
+  const featureGroups = [
+    {
+      label: L.features.soloLabel,
+      features: [
+        { icon: "folder" as const, ...L.features.items.projects },
+        { icon: "columns" as const, ...L.features.items.statuses },
+        { icon: "calendar" as const, ...L.features.items.deadlines },
+      ],
+    },
+    {
+      label: L.features.teamLabel,
+      features: [
+        { icon: "users" as const, ...L.features.items.org },
+        { icon: "user-check" as const, ...L.features.items.assign },
+        { icon: "chart" as const, ...L.features.items.dashboard },
+      ],
+    },
+  ];
+
+  const plans = [
+    {
+      name: L.plans.solo.name,
+      price: null as string | null,
+      priceLabel: L.plans.solo.priceLabel,
+      audience: L.plans.solo.audience,
+      trial: null as string | null,
+      features: L.plans.solo.features,
+      highlighted: false,
+    },
+    {
+      name: L.plans.team.name,
+      price: "5",
+      priceLabel: null as string | null,
+      audience: L.plans.team.audience,
+      trial: L.plans.team.trial,
+      features: L.plans.team.features,
+      highlighted: true,
+    },
+  ];
+
+  const boardColumns = [
+    {
+      status: dict.statuses.TODO,
+      dot: "bg-muted-foreground/50",
+      tasks: [
+        { title: L.board.tasks.brief, due: L.board.dueDec2, owner: "SL" },
+        { title: L.board.tasks.mockups, due: L.board.dueDec5, owner: "YB" },
+      ],
+    },
+    {
+      status: dict.statuses.IN_PROGRESS,
+      dot: "bg-chart-2",
+      tasks: [
+        {
+          title: L.board.tasks.payment,
+          due: L.board.tomorrow,
+          owner: "HM",
+          urgent: true,
+        },
+        { title: L.board.tasks.review, due: L.board.dueDec1, owner: "NA" },
+      ],
+    },
+    {
+      status: dict.statuses.DONE,
+      dot: "bg-foreground",
+      tasks: [
+        { title: L.board.tasks.kickoff, owner: "HM", done: true },
+        { title: L.board.tasks.stack, owner: "YB", done: true },
+      ],
+    },
+  ];
+
   return (
     <div className="relative flex flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
@@ -298,22 +182,23 @@ export default function HomePage() {
               href="#about"
               className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block"
             >
-              Fonctionnalités
+              {L.nav.features}
             </a>
             <a
               href="#plans"
               className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block"
             >
-              Plans
+              {L.nav.plans}
             </a>
+            <LanguageSwitcher className="hidden sm:inline-flex" variant="compact" />
             <Link
-              href="/login"
+              href={login}
               className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground"
             >
-              Se connecter
+              {L.nav.login}
             </Link>
-            <Link href="/signup" className={cn(primaryLink, "px-3.5 py-2")}>
-              Commencer
+            <Link href={signup} className={cn(primaryLink, "px-3.5 py-2")}>
+              {L.nav.start}
             </Link>
           </nav>
         </div>
@@ -329,33 +214,162 @@ export default function HomePage() {
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
                 <span className="size-1.5 rounded-full bg-chart-2" />
-                Du solo à l’équipe, sans changer d’outil
+                {L.hero.eyebrow}
               </p>
               <h1 className="mt-6 font-[family-name:var(--font-archivo)] text-5xl leading-[1.02] font-extrabold tracking-tight text-balance md:text-6xl">
-                Vos projets, de l’idée à <span className="italic">terminé</span>.
+                {L.hero.titleBefore}
+                <span className="italic">{L.hero.titleItalic}</span>
+                {L.hero.titleAfter}
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-                Turbo Planner organise vos tâches quand vous travaillez seul, puis
-                accompagne votre équipe quand elle grandit : statuts clairs,
-                échéances, assignations et suivi par membre.
+                {L.hero.subtitle}
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/signup" className={primaryLink}>
-                  Créer un compte
+                <Link href={signup} className={primaryLink}>
+                  {L.hero.ctaCreate}
                   <Icon name="arrow" className="size-4" />
                 </Link>
                 <a href="#plans" className={secondaryLink}>
-                  Voir les plans
+                  {L.hero.ctaPlans}
                 </a>
               </div>
               <p className="mt-6 text-sm text-muted-foreground">
-                Solo <span className="font-medium text-foreground">gratuit</span> ·
-                Équipe à <span className="font-medium text-foreground">5 € / mois</span> ·
-                1 mois d’essai offert.
+                {interpolate(L.hero.pricingLine, {
+                  free: L.hero.free,
+                  price: L.hero.price,
+                })
+                  .split(L.hero.free)
+                  .flatMap((part, i) =>
+                    i === 0
+                      ? [part]
+                      : [
+                          <span key="free" className="font-medium text-foreground">
+                            {L.hero.free}
+                          </span>,
+                          ...part.split(L.hero.price).flatMap((p2, j) =>
+                            j === 0
+                              ? [p2]
+                              : [
+                                  <span
+                                    key="price"
+                                    className="font-medium text-foreground"
+                                  >
+                                    {L.hero.price}
+                                  </span>,
+                                  p2,
+                                ],
+                          ),
+                        ],
+                  )}
               </p>
             </div>
 
-            <BoardPreview />
+            <div className="relative">
+              <div
+                aria-hidden
+                className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,_color-mix(in_oklch,var(--chart-2)_18%,transparent),_transparent)] blur-2xl"
+              />
+              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xl ring-1 ring-black/5">
+                <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
+                  <div className="flex items-center gap-1.5" aria-hidden>
+                    <span className="size-2.5 rounded-full bg-border" />
+                    <span className="size-2.5 rounded-full bg-border" />
+                    <span className="size-2.5 rounded-full bg-border" />
+                  </div>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {L.board.project.includes("·") ? (
+                      <>
+                        {L.board.project.split("·")[0]}·{" "}
+                        <span className="font-medium text-foreground">
+                          {L.board.project.split("·")[1]?.trim()}
+                        </span>
+                      </>
+                    ) : (
+                      L.board.project
+                    )}
+                  </p>
+                  <div className="flex -space-x-1.5" aria-hidden>
+                    {["HM", "YB", "SL"].map((initials) => (
+                      <span
+                        key={initials}
+                        className="grid size-6 place-items-center rounded-full border-2 border-card bg-secondary text-[9px] font-semibold"
+                      >
+                        {initials}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-b border-border px-4 py-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium">{L.board.progress}</span>
+                    <span className="text-muted-foreground">{L.board.doneCount}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full w-1/3 rounded-full bg-foreground" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 bg-muted/60 p-3 sm:grid-cols-3">
+                  {boardColumns.map((column, index) => (
+                    <div
+                      key={column.status}
+                      className={cn("min-w-0", index === 2 && "hidden sm:block")}
+                    >
+                      <div className="flex items-center gap-2 px-1 pb-2 text-xs font-medium">
+                        <span className={cn("size-2 rounded-full", column.dot)} />
+                        {column.status}
+                        <span className="text-muted-foreground">
+                          {column.tasks.length}
+                        </span>
+                      </div>
+                      <ul className="flex flex-col gap-2">
+                        {column.tasks.map((task) => (
+                          <li
+                            key={task.title}
+                            className="rounded-lg border border-border bg-card p-2.5 shadow-xs"
+                          >
+                            <p
+                              className={cn(
+                                "text-xs leading-snug font-medium",
+                                "done" in task &&
+                                  task.done &&
+                                  "text-muted-foreground line-through",
+                              )}
+                            >
+                              {task.title}
+                            </p>
+                            <div className="mt-2.5 flex items-center justify-between gap-2">
+                              {"due" in task && task.due ? (
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px]",
+                                    "urgent" in task && task.urgent
+                                      ? "bg-chart-2/15 text-chart-2"
+                                      : "bg-muted text-muted-foreground",
+                                  )}
+                                >
+                                  <Icon name="calendar" className="size-3" />
+                                  {task.due}
+                                </span>
+                              ) : (
+                                <Icon
+                                  name="check"
+                                  className="size-3.5 text-muted-foreground"
+                                />
+                              )}
+                              <span className="grid size-5 place-items-center rounded-full bg-secondary text-[8px] font-semibold">
+                                {task.owner}
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -364,18 +378,18 @@ export default function HomePage() {
             <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-end">
               <div>
                 <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-                  Fonctionnalités
+                  {L.features.eyebrow}
                 </p>
                 <h2 className="mt-3 font-[family-name:var(--font-archivo)] text-4xl leading-tight tracking-tight md:text-5xl">
-                  <span className="font-extrabold italic">Planifiez</span> seul.
+                  <span className="font-extrabold italic">{L.features.titlePlan}</span>{" "}
+                  {L.features.titleAlone}
                   <br />
-                  <span className="font-extrabold italic">Pilotez</span> l’équipe.
+                  <span className="font-extrabold italic">{L.features.titleSteer}</span>{" "}
+                  {L.features.titleTeam}
                 </h2>
               </div>
               <p className="max-w-xl text-lg leading-relaxed text-muted-foreground lg:justify-self-end">
-                L’essentiel pour avancer, rien de superflu. Commencez dans votre
-                espace personnel, puis ouvrez une organisation le jour où vous
-                n’êtes plus seul.
+                {L.features.intro}
               </p>
             </div>
 
@@ -418,13 +432,13 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-6xl px-6 py-20 md:px-10 md:py-24">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-                Plans
+                {L.plans.eyebrow}
               </p>
               <h2
                 id="plans-heading"
                 className="mt-3 font-[family-name:var(--font-archivo)] text-4xl leading-tight tracking-tight md:text-5xl"
               >
-                Un prix clair, adapté à votre façon de travailler.
+                {L.plans.title}
               </h2>
             </div>
 
@@ -445,14 +459,16 @@ export default function HomePage() {
                     </h3>
                     {plan.highlighted && (
                       <span className="rounded-full bg-primary-foreground/15 px-2.5 py-1 text-xs font-medium">
-                        Recommandé
+                        {L.plans.recommended}
                       </span>
                     )}
                   </div>
                   <p
                     className={cn(
                       "mt-1.5 text-sm",
-                      plan.highlighted ? "text-primary-foreground/70" : "text-muted-foreground",
+                      plan.highlighted
+                        ? "text-primary-foreground/70"
+                        : "text-muted-foreground",
                     )}
                   >
                     {plan.audience}
@@ -469,10 +485,12 @@ export default function HomePage() {
                       <span
                         className={cn(
                           "mb-1.5 text-sm",
-                          plan.highlighted ? "text-primary-foreground/70" : "text-muted-foreground",
+                          plan.highlighted
+                            ? "text-primary-foreground/70"
+                            : "text-muted-foreground",
                         )}
                       >
-                        / mois
+                        {L.plans.perMonth}
                       </span>
                     </p>
                   )}
@@ -480,7 +498,9 @@ export default function HomePage() {
                     <p
                       className={cn(
                         "mt-3 text-sm font-medium",
-                        plan.highlighted ? "text-primary-foreground/85" : "text-foreground",
+                        plan.highlighted
+                          ? "text-primary-foreground/85"
+                          : "text-foreground",
                       )}
                     >
                       {plan.trial}
@@ -489,7 +509,9 @@ export default function HomePage() {
                   <ul
                     className={cn(
                       "mt-8 flex flex-1 flex-col gap-3 border-t pt-8 text-sm",
-                      plan.highlighted ? "border-primary-foreground/15" : "border-border",
+                      plan.highlighted
+                        ? "border-primary-foreground/15"
+                        : "border-border",
                     )}
                   >
                     {plan.features.map((feature) => (
@@ -498,7 +520,9 @@ export default function HomePage() {
                           name="check"
                           className={cn(
                             "mt-px size-4",
-                            plan.highlighted ? "text-primary-foreground" : "text-foreground",
+                            plan.highlighted
+                              ? "text-primary-foreground"
+                              : "text-foreground",
                           )}
                         />
                         <span>{feature}</span>
@@ -506,7 +530,7 @@ export default function HomePage() {
                     ))}
                   </ul>
                   <Link
-                    href="/signup"
+                    href={signup}
                     className={cn(
                       "mt-10 inline-flex w-full items-center justify-center rounded-md px-4 py-3 text-sm font-medium transition",
                       plan.highlighted
@@ -514,7 +538,7 @@ export default function HomePage() {
                         : "bg-primary text-primary-foreground hover:opacity-90",
                     )}
                   >
-                    Choisir {plan.name}
+                    {interpolate(L.plans.choose, { name: plan.name })}
                   </Link>
                 </article>
               ))}
@@ -534,17 +558,17 @@ export default function HomePage() {
             />
             <div className="relative">
               <h2 className="font-[family-name:var(--font-archivo)] text-3xl leading-tight tracking-tight md:text-4xl">
-                Prêt à passer en <span className="font-extrabold italic">mode turbo</span> ?
+                {L.cta.titleBefore}
+                <span className="font-extrabold italic">{L.cta.titleItalic}</span>
+                {L.cta.titleAfter}
               </h2>
-              <p className="mt-3 text-primary-foreground/70">
-                Créez votre compte et organisez votre premier projet en quelques minutes.
-              </p>
+              <p className="mt-3 text-primary-foreground/70">{L.cta.subtitle}</p>
             </div>
             <Link
-              href="/signup"
+              href={signup}
               className="relative inline-flex shrink-0 items-center gap-2 rounded-md bg-primary-foreground px-5 py-3 text-sm font-medium text-primary transition hover:opacity-90"
             >
-              Créer un compte
+              {L.cta.button}
               <Icon name="arrow" className="size-4" />
             </Link>
           </div>
@@ -553,20 +577,27 @@ export default function HomePage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-10">
-          <div className="flex items-center gap-2">
-            <Image src="/logo-mark.svg" alt="" width={24} height={20} className="h-4 w-auto dark:invert" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Image
+              src="/logo-mark.svg"
+              alt=""
+              width={24}
+              height={20}
+              className="h-4 w-auto dark:invert"
+            />
             <Wordmark className="text-foreground" />
-            <span>· Planifiez, avancez, livrez.</span>
+            <span>· {L.footer.tagline}</span>
           </div>
-          <nav className="flex gap-5">
+          <nav className="flex flex-wrap items-center gap-5">
+            <LanguageSwitcher variant="compact" />
             <a href="#about" className="hover:text-foreground">
-              Fonctionnalités
+              {L.nav.features}
             </a>
             <a href="#plans" className="hover:text-foreground">
-              Plans
+              {L.nav.plans}
             </a>
-            <Link href="/login" className="hover:text-foreground">
-              Se connecter
+            <Link href={login} className="hover:text-foreground">
+              {L.nav.login}
             </Link>
           </nav>
         </div>

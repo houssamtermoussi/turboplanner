@@ -1,16 +1,18 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { requireSession, slugify } from "@/lib/workspace";
+import { getRequestLocale, revalidateLocalizedPaths } from "@/i18n/paths";
+import { localizedPath } from "@/i18n/config";
+import type { ErrorCode } from "@/i18n/errors";
 
 export async function createOrganizationAction(formData: FormData) {
   await requireSession();
   const name = String(formData.get("name") || "").trim();
   if (!name) {
-    throw new Error("Le nom de l'entreprise est requis.");
+    return { error: "companyNameRequired" as ErrorCode };
   }
 
   const baseSlug = slugify(name) || `org-${Date.now()}`;
@@ -24,7 +26,8 @@ export async function createOrganizationAction(formData: FormData) {
     headers: await headers(),
   });
 
-  revalidatePath("/app");
+  revalidateLocalizedPaths("/app");
+  return { success: true };
 }
 
 export async function setActiveOrganizationAction(organizationId: string | null) {
@@ -37,7 +40,7 @@ export async function setActiveOrganizationAction(organizationId: string | null)
     headers: await headers(),
   });
 
-  revalidatePath("/app");
+  revalidateLocalizedPaths("/app");
 }
 
 export async function inviteMemberAction(formData: FormData) {
@@ -46,7 +49,7 @@ export async function inviteMemberAction(formData: FormData) {
   const role = String(formData.get("role") || "member");
 
   if (!email) {
-    throw new Error("L'email est requis.");
+    return { error: "emailRequired" as ErrorCode };
   }
 
   await auth.api.createInvitation({
@@ -57,7 +60,8 @@ export async function inviteMemberAction(formData: FormData) {
     headers: await headers(),
   });
 
-  revalidatePath("/app/org/members");
+  revalidateLocalizedPaths("/app/org/members");
+  return { success: true };
 }
 
 export async function acceptInvitationAction(invitationId: string) {
@@ -70,13 +74,12 @@ export async function acceptInvitationAction(invitationId: string) {
     });
   } catch (error) {
     return {
-      error:
-        error instanceof Error
-          ? error.message
-          : "Impossible d'accepter l'invitation.",
+      error: "acceptInviteFailed" as ErrorCode,
+      message: error instanceof Error ? error.message : undefined,
     };
   }
 
-  revalidatePath("/app");
-  redirect("/app/org/dashboard");
+  revalidateLocalizedPaths("/app");
+  const locale = await getRequestLocale();
+  redirect(localizedPath(locale, "/app/org/dashboard"));
 }

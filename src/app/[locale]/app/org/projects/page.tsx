@@ -8,11 +8,16 @@ import { CreateProjectForm } from "@/components/create-project-form";
 import { CreateTaskForm } from "@/components/create-task-form";
 import { TaskList } from "@/components/task-list";
 import { deleteProjectAction } from "@/app/actions/projects";
+import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
+import { localizedPath } from "@/i18n/config";
+import { interpolate } from "@/i18n/interpolate";
 
 export default async function OrgProjectsPage() {
+  const locale = await resolveLocale();
+  const dict = await getDictionary(locale);
   const ctx = await getWorkspaceContext();
   if (ctx.mode !== "organization" || !ctx.organizationId) {
-    redirect("/app/org");
+    redirect(localizedPath(locale, "/app/org"));
   }
 
   const [projects, tasks, members] = await Promise.all([
@@ -47,9 +52,11 @@ export default async function OrgProjectsPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <div>
-        <h1 className="font-serif text-3xl tracking-tight">Projets entreprise</h1>
+        <h1 className="font-serif text-3xl tracking-tight">{dict.orgProjects.title}</h1>
         <p className="mt-2 text-muted-foreground">
-          Assignez des tâches aux membres de {ctx.organization?.name}.
+          {interpolate(dict.orgProjects.subtitle, {
+            name: ctx.organization?.name ?? "",
+          })}
         </p>
       </div>
 
@@ -67,9 +74,9 @@ export default async function OrgProjectsPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Projets</h2>
+        <h2 className="text-lg font-medium">{dict.common.projects}</h2>
         {projects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun projet.</p>
+          <p className="text-sm text-muted-foreground">{dict.orgProjects.noProjects}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {projects.map((project) => (
@@ -91,7 +98,7 @@ export default async function OrgProjectsPage() {
                       }}
                     >
                       <Button variant="ghost" type="submit">
-                        Supprimer
+                        {dict.common.delete}
                       </Button>
                     </form>
                   )}
@@ -103,7 +110,7 @@ export default async function OrgProjectsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Tâches</h2>
+        <h2 className="text-lg font-medium">{dict.common.tasks}</h2>
         <TaskList tasks={tasks} showAssignee />
       </section>
     </div>

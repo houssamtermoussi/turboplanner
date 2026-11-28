@@ -1,16 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getWorkspaceContext } from "@/lib/workspace";
 import type { TaskStatus } from "@/generated/prisma/enums";
+import { revalidateLocalizedPaths } from "@/i18n/paths";
+import type { ErrorCode } from "@/i18n/errors";
 
 function revalidateTaskPaths(mode: "personal" | "organization") {
   if (mode === "personal") {
-    revalidatePath("/app/personal");
+    revalidateLocalizedPaths("/app/personal");
   } else {
-    revalidatePath("/app/org/projects");
-    revalidatePath("/app/org/dashboard");
+    revalidateLocalizedPaths("/app/org/projects", "/app/org/dashboard");
   }
 }
 
@@ -23,7 +23,7 @@ export async function createTaskAction(formData: FormData) {
   const dueDateRaw = String(formData.get("dueDate") || "").trim();
 
   if (!title) {
-    return { error: "Le titre est requis." };
+    return { error: "titleRequired" as ErrorCode };
   }
 
   let assigneeId: string | null = null;
@@ -37,7 +37,7 @@ export async function createTaskAction(formData: FormData) {
         },
       });
       if (!member) {
-        return { error: "L'assigné doit être membre de l'organisation." };
+        return { error: "assigneeMustBeMember" as ErrorCode };
       }
     }
   }
@@ -57,7 +57,7 @@ export async function createTaskAction(formData: FormData) {
             },
     });
     if (!project) {
-      return { error: "Projet introuvable." };
+      return { error: "projectNotFound" as ErrorCode };
     }
   }
 
@@ -95,7 +95,7 @@ export async function updateTaskStatusAction(taskId: string, status: TaskStatus)
   });
 
   if (!task) {
-    return { error: "Tâche introuvable." };
+    return { error: "taskNotFound" as ErrorCode };
   }
 
   if (
@@ -104,7 +104,7 @@ export async function updateTaskStatusAction(taskId: string, status: TaskStatus)
     task.assigneeId !== ctx.user.id &&
     task.createdById !== ctx.user.id
   ) {
-    return { error: "Permission refusée." };
+    return { error: "permissionDenied" as ErrorCode };
   }
 
   await prisma.task.update({
@@ -134,7 +134,7 @@ export async function deleteTaskAction(taskId: string) {
   });
 
   if (!task) {
-    return { error: "Tâche introuvable." };
+    return { error: "taskNotFound" as ErrorCode };
   }
 
   if (
@@ -142,7 +142,7 @@ export async function deleteTaskAction(taskId: string) {
     !ctx.isAdmin &&
     task.createdById !== ctx.user.id
   ) {
-    return { error: "Permission refusée." };
+    return { error: "permissionDenied" as ErrorCode };
   }
 
   await prisma.task.delete({ where: { id: taskId } });

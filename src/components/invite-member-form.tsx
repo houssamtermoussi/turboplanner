@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { inviteMemberAction } from "@/app/actions/org";
 import { Button, Input, Label, Select } from "@/components/ui";
+import { useDictionary } from "@/i18n/dictionary-provider";
 
 export function InviteMemberForm() {
+  const { dict } = useDictionary();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [pending, setPending] = useState(false);
@@ -18,36 +20,40 @@ export function InviteMemberForm() {
         setError(null);
         setSuccess(false);
         try {
-          await inviteMemberAction(new FormData(e.currentTarget));
+          const result = await inviteMemberAction(new FormData(e.currentTarget));
+          if (result?.error) {
+            setError(dict.errors[result.error] ?? result.error);
+            return;
+          }
           setSuccess(true);
           e.currentTarget.reset();
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Invitation impossible.");
+          setError(err instanceof Error ? err.message : dict.errors.inviteFailed);
         } finally {
           setPending(false);
         }
       }}
     >
       <div>
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{dict.common.email}</Label>
         <Input id="email" name="email" type="email" required />
       </div>
       <div>
-        <Label htmlFor="role">Rôle</Label>
+        <Label htmlFor="role">{dict.common.role}</Label>
         <Select id="role" name="role" defaultValue="member">
-          <option value="member">Employé</option>
-          <option value="admin">Admin</option>
+          <option value="member">{dict.roles.member}</option>
+          <option value="admin">{dict.roles.admin}</option>
         </Select>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "…" : "Inviter"}
+        {pending ? "…" : dict.forms.invite.submit}
       </Button>
       {error && (
         <p className="text-sm text-destructive sm:col-span-3">{error}</p>
       )}
       {success && (
         <p className="text-sm text-muted-foreground sm:col-span-3">
-          Invitation créée. L&apos;employé la verra dans Organisations.
+          {dict.forms.invite.success}
         </p>
       )}
     </form>
