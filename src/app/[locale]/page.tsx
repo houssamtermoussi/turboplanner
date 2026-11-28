@@ -243,7 +243,10 @@ export default async function HomePage() {
                     i === 0
                       ? [part]
                       : [
-                          <span key="free" className="font-medium text-foreground">
+                          <span
+                            key={`free-${i}`}
+                            className="font-medium text-foreground"
+                          >
                             {L.hero.free}
                           </span>,
                           ...part.split(L.hero.price).flatMap((p2, j) =>
@@ -251,7 +254,7 @@ export default async function HomePage() {
                               ? [p2]
                               : [
                                   <span
-                                    key="price"
+                                    key={`price-${i}-${j}`}
                                     className="font-medium text-foreground"
                                   >
                                     {L.hero.price}
